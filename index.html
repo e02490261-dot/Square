@@ -64,7 +64,8 @@
         .hard { background: #d35400; } 
         .insane { background: #c0392b; }
         .endless { background: linear-gradient(135deg, #8e44ad, #c0392b); }
-        .replay-btn { background: #f1c40f; color: #000; } 
+        .replay-btn { background: #f1c40f; color: #000; }
+        .review-btn { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
         .menu-btn { background: #444; }
         .btn:hover { transform: scale(1.02); filter: brightness(1.2); }
         .best-txt {
@@ -572,6 +573,7 @@
     <h1 id="result-text" style="font-size:36px; margin:0;"></h1>
     <p id="result-detail" style="color:#ccc; margin:20px 0; line-height:1.6; font-size: 18px;"></p>
     <button class="btn replay-btn" onclick="retryGame()">CHƠI LẠI NGAY</button>
+    <button id="review-btn" class="btn review-btn" onclick="openReviewQuiz()" style="display:none;">📚 MỞ ÔN TẬP LỊCH SỬ 9</button>
     <button class="btn menu-btn" onclick="backToMenu()">VỀ MENU CHÍNH</button>
 </div>
 
@@ -1399,6 +1401,11 @@ function showModal(id) {
 }
 function hideModal(id) { document.getElementById(id).style.display = 'none'; }
 
+function openReviewQuiz() {
+    const win = window.open('gb.html', '_blank', 'noopener');
+    if (!win) window.location.href = 'gb.html';
+}
+
 function bindNameInput() {
     const el = document.getElementById('player-name-input');
     if (!el) return;
@@ -1459,6 +1466,7 @@ function resumeGame() {
 function backToMenu() {
     isPaused = true; pauseStart = 0;
     document.getElementById('game-over-ui').style.display = 'none';
+    document.getElementById('review-btn').style.display = 'none';
     document.getElementById('pause-ui').style.display = 'none';
     document.getElementById('menu').style.display = 'block';
     document.getElementById('ui').style.display = 'none';
@@ -1774,6 +1782,7 @@ function startGame(mode) {
     currentMode = mode;
     document.getElementById('menu').style.display = 'none';
     document.getElementById('game-over-ui').style.display = 'none';
+    document.getElementById('review-btn').style.display = 'none';
     document.getElementById('pause-ui').style.display = 'none';
     document.getElementById('leaderboard-modal').style.display = 'none';
     document.getElementById('achievements-modal').style.display = 'none';
@@ -1800,6 +1809,8 @@ function endGame(win) {
     updatePlayingClass();
     const finalTime = ((Date.now() - startTime)/1000).toFixed(2);
     const detail = document.getElementById('result-detail');
+    const reviewBtn = document.getElementById('review-btn');
+    reviewBtn.style.display = 'none';
 
     if (endlessActive) {
         const wave = endlessWave;
@@ -1829,7 +1840,10 @@ function endGame(win) {
             unlockAchievement('firstWin');
             if (parseFloat(finalTime) < 30) unlockAchievement('speedrun');
             if (p1.hp >= p1.maxHp) unlockAchievement('noDamage');
-            if (currentMode === 'hard') unlockAchievement('hardWin');
+            if (currentMode === 'hard') {
+                unlockAchievement('hardWin');
+                reviewBtn.style.display = 'block';
+            }
             if (currentMode === 'insane') unlockAchievement('insaneWin');
             const modes = ['easy','normal','hard','insane'];
             if (modes.every(m => localStorage.getItem('best_'+m))) unlockAchievement('allModes');
