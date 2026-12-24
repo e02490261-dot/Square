@@ -83,7 +83,6 @@ main{max-width:820px;margin:-36px auto 0;padding:0 16px 80px;position:relative;z
   -webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);
   border-radius:18px;padding:10px 12px;box-shadow:var(--shadow);margin-bottom:20px;
 }
-.top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;background:rgba(226,232,240,.6);padding:5px;border-radius:13px}
 .tab{
   border:0;background:transparent;padding:9px 16px;border-radius:9px;
@@ -97,15 +96,6 @@ main{max-width:820px;margin:-36px auto 0;padding:0 16px 80px;position:relative;z
   box-shadow:0 6px 18px -6px rgba(99,102,241,.7);
 }
 .tab .ico{font-size:14px;line-height:1}
-.shuffle-select{
-  border:1.5px solid var(--line);border-radius:11px;padding:8px 12px;
-  font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);
-  background:#fff;cursor:pointer;transition:all .2s ease;
-}
-.shuffle-select:hover,.shuffle-select:focus{
-  outline:none;border-color:var(--p);color:var(--p);
-  box-shadow:0 0 0 3px rgba(99,102,241,.12);
-}
 #counter{
   font-size:13px;font-weight:600;color:var(--ink-2);
   white-space:nowrap;padding:6px 10px;border-radius:9px;
@@ -140,21 +130,16 @@ main{max-width:820px;margin:-36px auto 0;padding:0 16px 80px;position:relative;z
   from{opacity:0;transform:translateY(12px) scale(.99)}
   to{opacity:1;transform:none}
 }
-.meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .number{
   display:inline-flex;align-items:center;gap:6px;
   background:linear-gradient(135deg,#eef2ff,#f5f3ff);color:#4f46e5;
   border:1px solid #e0e7ff;border-radius:10px;padding:6px 12px;
-  font-weight:700;font-size:13px;letter-spacing:.02em;
+  font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:16px;
 }
 .number::before{
   content:"";width:6px;height:6px;border-radius:50%;
   background:linear-gradient(135deg,var(--p),var(--p-3));
   box-shadow:0 0 8px rgba(99,102,241,.8);
-}
-.orig-tag{
-  font-size:12px;font-weight:600;color:var(--muted);
-  background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:5px 9px;
 }
 .question{
   font-weight:700;font-size:17.5px;line-height:1.65;
@@ -377,7 +362,6 @@ button:active:not(:disabled){transform:translateY(0)}
   .actions button{flex:1 1 100%}
   .top{padding:8px}
   .tab{padding:8px 12px;font-size:13px}
-  .shuffle-select{width:100%}
   #counter{font-size:12px}
   .score-wrap{flex-direction:column;text-align:center;gap:16px}
   .option{padding:13px 14px}
@@ -397,16 +381,9 @@ button:active:not(:disabled){transform:translateY(0)}
 
 <main>
   <div class="top">
-    <div class="top-left">
-      <div class="tabs">
-        <button id="mcTab" class="tab active" onclick="setMode('mc')"><span class="ico">✦</span>Trắc nghiệm</button>
-        <button id="tfTab" class="tab" onclick="setMode('tf')"><span class="ico">◈</span>Đúng / Sai</button>
-      </div>
-      <select id="shuffleMode" class="shuffle-select" aria-label="Chế độ xáo trộn" onchange="setShuffleMode(this.value)">
-        <option value="none">🔀 Thứ tự gốc</option>
-        <option value="questions">🔀 Xáo trộn câu</option>
-        <option value="all">🔀 Xáo trộn câu &amp; đáp án</option>
-      </select>
+    <div class="tabs">
+      <button id="mcTab" class="tab active" onclick="setMode('mc')"><span class="ico">✦</span>Trắc nghiệm</button>
+      <button id="tfTab" class="tab" onclick="setMode('tf')"><span class="ico">◈</span>Đúng / Sai</button>
     </div>
     <span id="counter"></span>
   </div>
@@ -417,11 +394,10 @@ button:active:not(:disabled){transform:translateY(0)}
 
   <div class="nav">
     <button id="prev" onclick="move(-1)">← Câu trước</button>
-    <button id="next" class="primary" onclick="moveNextOrResult()">Câu tiếp →</button>
+    <button id="next" class="primary" onclick="move(1)">Câu tiếp →</button>
   </div>
 
   <div class="actions" id="actions">
-    <button onclick="reshuffleNow()">⇄ Đảo lại ngay</button>
     <button onclick="resetAll()">↻ Làm lại</button>
   </div>
 
@@ -439,124 +415,112 @@ button:active:not(:disabled){transform:translateY(0)}
 </svg>
 
 <script>
+/* ================================================================
+   DỮ LIỆU ĐÁP ÁN — MÃ HOÁ 3 LỚP (XOR + hex + chia mảnh)
+   Đã sửa đảo B/C ở Câu 3, Câu 7, Câu 14
+   ================================================================ */
 const _p1 = "0616202f3b4954606f7e8a95a3b1bf";
 const _p2 = "c9d7e7f300101e2b3646";
 const _p3 = "505e697884";
 const _q1 = "04162639485a6a7d8c9eaec1d0e2f209";
 
 const D = {
-  mc: [{"q": "Tháng 7 – 1920, Nguyễn Ái Quốc đã tìm thấy con đường cứu nước đúng đắn cho dân tộc Việt Nam khi đọc tác phẩm nào?", "opts": ["Tuyên ngôn của Đảng Cộng sản.", "Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa của Lê-nin.", "Đường Kách mệnh.", "Bản án chế độ thực dân Pháp."]}, {"q": "Sự kiện nào đánh dấu bước ngoặt trong cuộc đời hoạt động cách mạng của Nguyễn Ái Quốc: từ chủ nghĩa yêu nước đến chủ nghĩa Mác – Lê-nin?", "opts": ["Gửi Yêu sách của nhân dân An Nam tới Hội nghị Véc-xai (6-1919).", "Tham gia sáng lập Hội Liên hiệp thuộc địa (1921).", "Bỏ phiếu tán thành gia nhập Quốc tế Cộng sản và thành lập Đảng Cộng sản Pháp tại Đại hội Tua (12-1920).", "Xuất bản tác phẩm Đường Kách mệnh (1927)."]}, {"q": "Tháng 6 – 1925, tại Quảng Châu (Trung Quốc), Nguyễn Ái Quốc đã sáng lập tổ chức cách mạng nào?", "opts": ["Tâm tâm xã.", "Tân Việt Cách mạng đảng.", "Hội Việt Nam Cách mạng Thanh niên.", "Việt Nam Quốc dân đảng."]}, {"q": "Tác phẩm Đường Kách mệnh (1927) có vai trò quan trọng như thế nào đối với sự ra đời của Đảng Cộng sản Việt Nam?", "opts": ["Trực tiếp hợp nhất ba tổ chức cộng sản trong nước.", "Chuẩn bị về mặt tư tưởng và lý luận giải phóng dân tộc cho sự ra đời của Đảng.", "Đề ra kế hoạch tổng khởi nghĩa vũ trang giành chính quyền.", "Thành lập chính quyền công nông đầu tiên ở Nghệ An và Hà Tĩnh."]}, {"q": "Trong năm 1929, ba tổ chức cộng sản nào đã lần lượt ra đời ở Việt Nam?", "opts": ["Đông Dương Cộng sản đảng, An Nam Cộng sản đảng, Đông Dương Cộng sản liên đoàn.", "Hội Việt Nam Cách mạng Thanh niên, Tân Việt Cách mạng đảng, Việt Nam Quốc dân đảng.", "Đông Dương Cộng sản đảng, Tân Việt Cách mạng đảng, An Nam Cộng sản đảng.", "Hội Phục Việt, Tâm tâm xã, Đông Dương Cộng sản liên đoàn."]}, {"q": "Văn kiện nào do Nguyễn Ái Quốc soạn thảo, được thông qua tại Hội nghị thành lập Đảng đầu năm 1930, trở thành Cương lĩnh chính trị đầu tiên của Đảng?", "opts": ["Luận cương chính trị (10-1930).", "Chính cương vắn tắt, Sách lược vắn tắt.", "Đường Kách mệnh.", "Chỉ thị Nhật – Pháp bắn nhau và hành động của chúng ta."]}, {"q": "Trong phong trào cách mạng 1930 – 1931, đỉnh cao của phong trào diễn ra quyết liệt nhất ở hai tỉnh nào?", "opts": ["Thái Bình và Hà Nam.", "Sài Gòn và Gia Định.", "Nghệ An và Hà Tĩnh.", "Quảng Ninh và Hải Phòng."]}, {"q": "Chính quyền Xô viết Nghệ – Tĩnh (1930 – 1931) được đánh giá là chính quyền kiểu mới vì lý do nào sau đây?", "opts": ["Do thực dân Pháp nhượng bộ thành lập để xoa dịu nhân dân.", "Chỉ bảo vệ quyền lợi cho giai cấp địa chủ và tư sản.", "Ban hành và thực hiện nhiều chính sách tiến bộ, mang lại quyền lợi cho nhân dân lao động.", "Hoạt động công khai hợp pháp dưới sự bảo trợ của Mặt trận Nhân dân Pháp."]}, {"q": "Ý nghĩa lịch sử quan trọng nhất của phong trào cách mạng 1930 – 1931 đối với cách mạng Việt Nam là gì?", "opts": ["Khẳng định vai trò lãnh đạo cách mạng của Đảng và hình thành khối liên minh công – nông.", "Buộc thực dân Pháp phải trao trả độc lập cho Việt Nam.", "Đưa nhân dân lên nắm chính quyền trên phạm vi cả nước.", "Mở đầu thời kỳ đấu tranh nghị trường và báo chí công khai."]}, {"q": "Hội nghị Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương tháng 7 – 1936 xác định nhiệm vụ trước mắt của cách mạng là gì?", "opts": ["Đánh đổ đế quốc Pháp và địa chủ phong kiến, thực hiện cách mạng ruộng đất.", "Chuẩn bị khởi nghĩa vũ trang giành chính quyền trên toàn quốc.", "Chống chế độ phản động thuộc địa, chống phát xít và nguy cơ chiến tranh, đòi tự do, dân sinh, dân chủ, cơm áo và hòa bình.", "Phát động phong trào 'Phá kho thóc, giải quyết nạn đói'."]}, {"q": "Trong phong trào dân chủ 1936 – 1939, cuộc mít tinh lớn thu hút khoảng 2,5 vạn người nhân ngày Quốc tế Lao động (1-5-1938) đã diễn ra ở đâu?", "opts": ["Nhà hát Lớn (Hà Nội).", "Chợ Quán (Sài Gòn).", "Ngã ba Bến Thủy (Nghệ An).", "Khu Đấu Xảo (thành phố Hà Nội)."]}, {"q": "Điểm khác biệt cơ bản về hình thức đấu tranh của phong trào dân chủ 1936 – 1939 so với phong trào cách mạng 1930 – 1931 là gì?", "opts": ["Sử dụng bạo lực vũ trang là phương pháp duy nhất.", "Chỉ diễn ra ở khu vực nông thôn miền núi.", "Hoàn toàn không có sự lãnh đạo của Đảng Cộng sản Đông Dương.", "Kết hợp đấu tranh công khai, hợp pháp (nghị trường, báo chí, mít tinh) với bí mật, bất hợp pháp."]}, {"q": "Tháng 9 – 1940, sự kiện nào đã đặt nhân dân Việt Nam vào cảnh 'một cổ hai tròng' dưới ách thống trị của Pháp – Nhật Bản?", "opts": ["Quân phiệt Nhật Bản tiến đánh Việt Nam ở Lạng Sơn và xâm chiếm toàn bộ Đông Dương.", "Phát xít Đức tấn công Liên Xô.", "Nhật Bản đảo chính lật đổ thực dân Pháp trên toàn Đông Dương.", "Quân Đồng minh đổ bộ vào Đông Dương."]}, {"q": "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) tại Pác Bó (Cao Bằng) do ai trực tiếp chủ trì?", "opts": ["Tổng Bí thư Nguyễn Văn Cừ.", "Tổng Bí thư Trường Chinh.", "Lãnh tụ Nguyễn Ái Quốc.", "Đồng chí Võ Nguyên Giáp."]}, {"q": "Ý nghĩa quan trọng nhất của Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) là gì?", "opts": ["Phát động ngay lập tức cuộc Tổng khởi nghĩa tháng Tám trên cả nước.", "Quyết định thành lập Đảng Cộng sản Đông Dương.", "Hoàn chỉnh sự chuyển hướng chiến lược cách mạng, đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.", "Kêu gọi toàn quốc kháng chiến chống thực dân Pháp quay lại xâm lược."]}, {"q": "Tổ chức nào được thành lập ngày 19 – 5 – 1941 nhằm tập hợp rộng rãi mọi tầng lớp nhân dân yêu nước chống phát xít Pháp – Nhật?", "opts": ["Mặt trận Dân chủ Đông Dương.", "Hội Việt Nam Cách mạng Thanh niên.", "Mặt trận Liên Việt.", "Mặt trận Việt Nam độc lập đồng minh."]}, {"q": "Ngay sau khi Nhật đảo chính Pháp (9 – 3 – 1945), Ban Thường vụ Trung ương Đảng đã ra bản chỉ thị lịch sử nào?", "opts": ["Chỉ thị 'Nhật – Pháp bắn nhau và hành động của chúng ta'.", "Quân lệnh số 1.", "Lời kêu gọi toàn quốc kháng chiến.", "Kháng chiến nhất định thắng lợi."]}, {"q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, sự nhạy bén và kịp thời của Đảng Cộng sản Đông Dương được thể hiện rõ nhất qua hành động nào?", "opts": ["Kiên quyết chờ quân Đồng minh vào giải phóng giúp Việt Nam.", "Chỉ phát động khởi nghĩa ở các vùng nông thôn, không đánh vào đô thị.", "Tiến hành thương lượng hòa bình để chính phủ Trần Trọng Kim tự nguyện trao trả chính quyền.", "Chớp đúng thời cơ 'ngàn năm có một' khi Nhật đầu hàng Đồng minh (15-8-1945), phát động toàn dân nổi dậy giành chính quyền trước khi quân Đồng minh vào Đông Dương."]}, {"q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, bốn tỉnh nào giành được chính quyền ở tỉnh lị sớm nhất trong cả nước (ngày 18 – 8 – 1945)?", "opts": ["Hà Nội, Huế, Sài Gòn, Đà Nẵng.", "Cao Bằng, Lạng Sơn, Thái Nguyên, Tuyên Quang.", "Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.", "Đồng Nai Thượng, Hà Tiên, Nghệ An, Thanh Hóa."]}, {"q": "Chiến tranh lạnh (1947 – 1989) thực chất là cuộc đối đầu căng thẳng trên hầu hết các lĩnh vực giữa hai siêu cường nào?", "opts": ["Anh và Pháp.", "Đức và Nhật Bản.", "Trung Quốc và Ấn Độ.", "Mỹ và Liên Xô."]}, {"q": "Nhằm liên minh kinh tế giữa Liên Xô và các nước xã hội chủ nghĩa Đông Âu trong thời kỳ Chiến tranh lạnh, năm 1949 tổ chức nào đã được thành lập?", "opts": ["Hội đồng Tương trợ kinh tế (SEV).", "Kế hoạch Mác-san.", "Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO).", "Cộng đồng Kinh tế châu Âu (EEC)."]}, {"q": "Sự ra đời của khối quân sự NATO (1949) do Mỹ đứng đầu và Tổ chức Hiệp ước Vác-sa-va (1955) do Liên Xô đứng đầu đã phản ánh điều gì?", "opts": ["Xu thế hòa hoãn, hợp tác toàn cầu đang hình thành.", "Chiến tranh lạnh đã chính thức chấm dứt.", "Sự tan rã của hệ thống thuộc địa kiểu cũ.", "Sự đối đầu quyết liệt về chính trị – quân sự và cục diện hai phe, hai cực trên thế giới."]}, {"q": "Hậu quả nặng nề nhất mà Chiến tranh lạnh (1947 – 1989) để lại cho lịch sử thế giới là gì?", "opts": ["Làm bùng nổ Chiến tranh thế giới thứ ba.", "Đẩy thế giới vào tình trạng luôn căng thẳng, làm bùng nổ nhiều cuộc chiến tranh cục bộ và sự chia cắt lãnh thổ ở nhiều quốc gia.", "Khiến nền kinh tế Mỹ rơi vào khủng hoảng trầm trọng suốt 40 năm.", "Làm cho Liên hợp quốc bị giải thể ngay sau khi thành lập."]}, {"q": "Sau Chiến tranh thế giới thứ hai, đến những năm 60 của thế kỉ XX, Liên Xô đã đạt được vị thế kinh tế như thế nào?", "opts": ["Đứng thứ nhất thế giới về sản lượng công nghiệp.", "Trở thành cường quốc công nghiệp thứ hai thế giới (sau Mỹ).", "Rơi vào khủng hoảng kinh tế trầm trọng.", "Chỉ phát triển nông nghiệp, chưa phát triển công nghiệp."]}, {"q": "Sự kiện nào vào ngày 25 – 12 – 1991 đã đánh dấu sự tan rã chính thức của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết?", "opts": ["Liên Xô phóng thành công vệ tinh nhân tạo.", "M. Goóc-ba-chốp tiến hành công cuộc cải tổ.", "M. Goóc-ba-chốp buộc phải từ chức Tổng thống Liên Xô.", "Các nước Đông Âu gia nhập Liên minh châu Âu."]}, {"q": "Nguyên nhân chủ yếu dẫn đến sự khủng hoảng và sụp đổ của chế độ xã hội chủ nghĩa ở Liên Xô và các nước Đông Âu vào cuối thập niên 80 – đầu thập niên 90 là gì?", "opts": ["Do thất bại trong Chiến tranh thế giới thứ hai.", "Do những khuyết tật của mô hình kinh tế – xã hội kéo dài, chậm sửa đổi và những sai lầm trong quá trình cải tổ (cải cách).", "Do thiếu nguồn tài nguyên thiên nhiên để phát triển công nghiệp.", "Do sự tấn công quân sự trực tiếp của khối NATO."]}, {"q": "Từ những năm 70 của thế kỉ XX, tình hình kinh tế của các nước Đông Âu có biểu hiện nổi bật nào?", "opts": ["Bắt đầu có sự suy giảm, đến năm 1988 rơi vào khủng hoảng kinh tế, nợ nước ngoài tăng lên.", "Tăng trưởng nhảy vọt, vượt qua các nước Tây Âu.", "Trở thành trung tâm tài chính lớn nhất thế giới.", "Hoàn toàn không chịu ảnh hưởng của cuộc khủng hoảng năng lượng thế giới."]}, {"q": "Trong chính sách đối ngoại giai đoạn 1945 – 1991, Mỹ đã triển khai chiến lược nào nhằm chống phá các nước xã hội chủ nghĩa và thực hiện tham vọng làm bá chủ thế giới?", "opts": ["Chính sách láng giềng thân thiện.", "Chiến lược toàn cầu.", "Chính sách 'không can thiệp'.", "Chính sách mở cửa thân thiện."]}, {"q": "Nhận xét nào đúng về vị thế kinh tế của nước Mỹ trong giai đoạn 1950 – 1991?", "opts": ["Kinh tế Mỹ luôn giữ vị thế số 1 thế giới nhưng tỉ trọng trong nền kinh tế thế giới giảm dần do sự vươn lên của Tây Âu và Nhật Bản.", "Kinh tế Mỹ mất hoàn toàn vị thế cường quốc ngay từ năm 1950.", "Tỉ trọng công nghiệp của Mỹ tăng liên tục từ 39,8% lên 56%.", "Nước Mỹ phải nhận viện trợ kinh tế từ Kế hoạch Mác-san để phục hồi."]}, {"q": "Quá trình liên kết khu vực của các nước Tây Âu (1945 – 1991) đã đạt được bước tiến quan trọng nào vào năm 1991?", "opts": ["Thành lập Hội đồng Tương trợ kinh tế (SEV).", "Thỏa thuận thành lập Liên minh châu Âu và xây dựng đồng tiền chung duy nhất.", "Gia nhập Tổ chức Hiệp ước Vác-sa-va.", "Thực hiện Kế hoạch Mác-san của Liên Xô"]}],
-  tf: [{"source": "“Sự thành lập của Đảng Cộng sản Việt Nam là một sự kiện chính trị trọng đại, một bước ngoặt lịch sử trong sự nghiệp đấu tranh giải phóng dân tộc của nhân dân Việt Nam. Đảng Cộng sản Việt Nam ra đời là kết quả của sự kết hợp giữa chủ nghĩa Mác – Lê-nin với phong trào công nhân và phong trào yêu nước Việt Nam.”", "items": ["Hội nghị hợp nhất các tổ chức cộng sản thành lập Đảng Cộng sản Việt Nam diễn ra vào đầu năm 1930 tại Hương Cảng (Trung Quốc).", "Đảng Cộng sản Việt Nam ra đời chỉ là sự kết hợp giữa chủ nghĩa Mác – Lê-nin và phong trào công nhân.", "Sự ra đời của Đảng đã chấm dứt cuộc khủng hoảng sâu sắc về đường lối cứu nước và giai cấp lãnh đạo của cách mạng Việt Nam.", "Nguyễn Ái Quốc là người triệu tập, chủ trì Hội nghị hợp nhất và trực tiếp soạn thảo Cương lĩnh chính trị đầu tiên của Đảng."]}, {"source": "“Nhiệm vụ chiến lược của cách mạng Việt Nam lúc này không phải là cuộc cách mạng giải quyết hai vấn đề phản đế và điền địa nữa (cách mạng tư sản dân quyền) mà là cuộc cách mạng chỉ phải giải quyết một vấn đề cấp bách là giải phóng dân tộc. Đây là cuộc cách mạng giải phóng dân tộc.”", "items": ["Tư liệu trên phản ánh nội dung chuyển hướng chiến lược cách mạng của Đảng Cộng sản Đông Dương trong những năm 1939 – 1941.", "Hội nghị Trung ương lần thứ 8 (5 – 1941) được triệu tập tại Pác Bó (Cao Bằng) do Tổng Bí thư Nguyễn Văn Cừ chủ trì.", "Điểm cốt lõi của sự chuyển hướng chiến lược là đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, tạm gác khẩu hiệu cách mạng ruộng đất.", "Nhờ sự chuyển hướng đúng đắn này, Mặt trận Việt Minh được thành lập (19-5-1941) để tập hợp mọi lực lượng yêu nước chuẩn bị khởi nghĩa."]}, {"source": "“Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thực đã thành một nước tự do và độc lập. Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy.”", "items": ["Đoạn tư liệu trên trích trong bản Tuyên ngôn Độc lập do Chủ tịch Hồ Chí Minh đọc tại Quảng trường Ba Đình ngày 2 – 9 – 1945.", "Sự kiện ngày 2 – 9 – 1945 đã khai sinh ra nước Cộng hòa xã hội chủ nghĩa Việt Nam.", "Bản Tuyên ngôn Độc lập khẳng định ý chí sắt đá của toàn dân tộc Việt Nam quyết tâm bảo vệ nền độc lập, tự do vừa giành được.", "Thắng lợi của Cách mạng tháng Tám năm 1945 đã mở ra kỉ nguyên mới: đất nước độc lập, tự do dưới chế độ dân chủ cộng hòa."]}, {"source": "“Năm 1971 ... Liên Xô là nước đứng đầu thế giới về trình độ học vấn của nhân dân với 3/4 số dân có trình độ đại học và trung học.”", "items": ["Sau năm 1945, văn hóa và giáo dục của Liên Xô phát triển mạnh, thực hiện chế độ giáo dục miễn phí.", "Đến năm 1971, chỉ có 1/4 số dân Liên Xô có trình độ đại học và trung học.", "Thành tựu giáo dục miễn phí và trình độ học vấn cao thể hiện tính ưu việt của chủ nghĩa xã hội ở Liên Xô.", "Thành công bền vững về giáo dục đã giúp Liên Xô hoàn toàn tránh được cuộc khủng hoảng kinh tế – chính trị vào cuối những năm 80."]}]
+  mc: [
+    {"q": "Tháng 7 – 1920, Nguyễn Ái Quốc đã tìm thấy con đường cứu nước đúng đắn cho dân tộc Việt Nam khi đọc tác phẩm nào?", "opts": ["Tuyên ngôn của Đảng Cộng sản.", "Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa của Lê-nin.", "Đường Kách mệnh.", "Bản án chế độ thực dân Pháp."]},
+    {"q": "Sự kiện nào đánh dấu bước ngoặt trong cuộc đời hoạt động cách mạng của Nguyễn Ái Quốc: từ chủ nghĩa yêu nước đến chủ nghĩa Mác – Lê-nin?", "opts": ["Gửi Yêu sách của nhân dân An Nam tới Hội nghị Véc-xai (6-1919).", "Tham gia sáng lập Hội Liên hiệp thuộc địa (1921).", "Bỏ phiếu tán thành gia nhập Quốc tế Cộng sản và thành lập Đảng Cộng sản Pháp tại Đại hội Tua (12-1920).", "Xuất bản tác phẩm Đường Kách mệnh (1927)."]},
+    /* Câu 3 — đã đổi B và C */
+    {"q": "Tháng 6 – 1925, tại Quảng Châu (Trung Quốc), Nguyễn Ái Quốc đã sáng lập tổ chức cách mạng nào?", "opts": ["Tâm tâm xã.", "Hội Việt Nam Cách mạng Thanh niên.", "Tân Việt Cách mạng đảng.", "Việt Nam Quốc dân đảng."]},
+    {"q": "Tác phẩm Đường Kách mệnh (1927) có vai trò quan trọng như thế nào đối với sự ra đời của Đảng Cộng sản Việt Nam?", "opts": ["Trực tiếp hợp nhất ba tổ chức cộng sản trong nước.", "Chuẩn bị về mặt tư tưởng và lý luận giải phóng dân tộc cho sự ra đời của Đảng.", "Đề ra kế hoạch tổng khởi nghĩa vũ trang giành chính quyền.", "Thành lập chính quyền công nông đầu tiên ở Nghệ An và Hà Tĩnh."]},
+    {"q": "Trong năm 1929, ba tổ chức cộng sản nào đã lần lượt ra đời ở Việt Nam?", "opts": ["Đông Dương Cộng sản đảng, An Nam Cộng sản đảng, Đông Dương Cộng sản liên đoàn.", "Hội Việt Nam Cách mạng Thanh niên, Tân Việt Cách mạng đảng, Việt Nam Quốc dân đảng.", "Đông Dương Cộng sản đảng, Tân Việt Cách mạng đảng, An Nam Cộng sản đảng.", "Hội Phục Việt, Tâm tâm xã, Đông Dương Cộng sản liên đoàn."]},
+    {"q": "Văn kiện nào do Nguyễn Ái Quốc soạn thảo, được thông qua tại Hội nghị thành lập Đảng đầu năm 1930, trở thành Cương lĩnh chính trị đầu tiên của Đảng?", "opts": ["Luận cương chính trị (10-1930).", "Chính cương vắn tắt, Sách lược vắn tắt.", "Đường Kách mệnh.", "Chỉ thị Nhật – Pháp bắn nhau và hành động của chúng ta."]},
+    /* Câu 7 — đã đổi B và C */
+    {"q": "Trong phong trào cách mạng 1930 – 1931, đỉnh cao của phong trào diễn ra quyết liệt nhất ở hai tỉnh nào?", "opts": ["Thái Bình và Hà Nam.", "Nghệ An và Hà Tĩnh.", "Sài Gòn và Gia Định.", "Quảng Ninh và Hải Phòng."]},
+    {"q": "Chính quyền Xô viết Nghệ – Tĩnh (1930 – 1931) được đánh giá là chính quyền kiểu mới vì lý do nào sau đây?", "opts": ["Do thực dân Pháp nhượng bộ thành lập để xoa dịu nhân dân.", "Chỉ bảo vệ quyền lợi cho giai cấp địa chủ và tư sản.", "Ban hành và thực hiện nhiều chính sách tiến bộ, mang lại quyền lợi cho nhân dân lao động.", "Hoạt động công khai hợp pháp dưới sự bảo trợ của Mặt trận Nhân dân Pháp."]},
+    {"q": "Ý nghĩa lịch sử quan trọng nhất của phong trào cách mạng 1930 – 1931 đối với cách mạng Việt Nam là gì?", "opts": ["Khẳng định vai trò lãnh đạo cách mạng của Đảng và hình thành khối liên minh công – nông.", "Buộc thực dân Pháp phải trao trả độc lập cho Việt Nam.", "Đưa nhân dân lên nắm chính quyền trên phạm vi cả nước.", "Mở đầu thời kỳ đấu tranh nghị trường và báo chí công khai."]},
+    {"q": "Hội nghị Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương tháng 7 – 1936 xác định nhiệm vụ trước mắt của cách mạng là gì?", "opts": ["Đánh đổ đế quốc Pháp và địa chủ phong kiến, thực hiện cách mạng ruộng đất.", "Chuẩn bị khởi nghĩa vũ trang giành chính quyền trên toàn quốc.", "Chống chế độ phản động thuộc địa, chống phát xít và nguy cơ chiến tranh, đòi tự do, dân sinh, dân chủ, cơm áo và hòa bình.", "Phát động phong trào 'Phá kho thóc, giải quyết nạn đói'."]},
+    {"q": "Trong phong trào dân chủ 1936 – 1939, cuộc mít tinh lớn thu hút khoảng 2,5 vạn người nhân ngày Quốc tế Lao động (1-5-1938) đã diễn ra ở đâu?", "opts": ["Nhà hát Lớn (Hà Nội).", "Chợ Quán (Sài Gòn).", "Ngã ba Bến Thủy (Nghệ An).", "Khu Đấu Xảo (thành phố Hà Nội)."]},
+    {"q": "Điểm khác biệt cơ bản về hình thức đấu tranh của phong trào dân chủ 1936 – 1939 so với phong trào cách mạng 1930 – 1931 là gì?", "opts": ["Sử dụng bạo lực vũ trang là phương pháp duy nhất.", "Chỉ diễn ra ở khu vực nông thôn miền núi.", "Hoàn toàn không có sự lãnh đạo của Đảng Cộng sản Đông Dương.", "Kết hợp đấu tranh công khai, hợp pháp (nghị trường, báo chí, mít tinh) với bí mật, bất hợp pháp."]},
+    {"q": "Tháng 9 – 1940, sự kiện nào đã đặt nhân dân Việt Nam vào cảnh 'một cổ hai tròng' dưới ách thống trị của Pháp – Nhật Bản?", "opts": ["Quân phiệt Nhật Bản tiến đánh Việt Nam ở Lạng Sơn và xâm chiếm toàn bộ Đông Dương.", "Phát xít Đức tấn công Liên Xô.", "Nhật Bản đảo chính lật đổ thực dân Pháp trên toàn Đông Dương.", "Quân Đồng minh đổ bộ vào Đông Dương."]},
+    /* Câu 14 — đã đổi B và C */
+    {"q": "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) tại Pác Bó (Cao Bằng) do ai trực tiếp chủ trì?", "opts": ["Tổng Bí thư Nguyễn Văn Cừ.", "Lãnh tụ Nguyễn Ái Quốc.", "Tổng Bí thư Trường Chinh.", "Đồng chí Võ Nguyên Giáp."]},
+    {"q": "Ý nghĩa quan trọng nhất của Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) là gì?", "opts": ["Phát động ngay lập tức cuộc Tổng khởi nghĩa tháng Tám trên cả nước.", "Quyết định thành lập Đảng Cộng sản Đông Dương.", "Hoàn chỉnh sự chuyển hướng chiến lược cách mạng, đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.", "Kêu gọi toàn quốc kháng chiến chống thực dân Pháp quay lại xâm lược."]},
+    {"q": "Tổ chức nào được thành lập ngày 19 – 5 – 1941 nhằm tập hợp rộng rãi mọi tầng lớp nhân dân yêu nước chống phát xít Pháp – Nhật?", "opts": ["Mặt trận Dân chủ Đông Dương.", "Hội Việt Nam Cách mạng Thanh niên.", "Mặt trận Liên Việt.", "Mặt trận Việt Nam độc lập đồng minh."]},
+    {"q": "Ngay sau khi Nhật đảo chính Pháp (9 – 3 – 1945), Ban Thường vụ Trung ương Đảng đã ra bản chỉ thị lịch sử nào?", "opts": ["Chỉ thị 'Nhật – Pháp bắn nhau và hành động của chúng ta'.", "Quân lệnh số 1.", "Lời kêu gọi toàn quốc kháng chiến.", "Kháng chiến nhất định thắng lợi."]},
+    {"q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, sự nhạy bén và kịp thời của Đảng Cộng sản Đông Dương được thể hiện rõ nhất qua hành động nào?", "opts": ["Kiên quyết chờ quân Đồng minh vào giải phóng giúp Việt Nam.", "Chỉ phát động khởi nghĩa ở các vùng nông thôn, không đánh vào đô thị.", "Tiến hành thương lượng hòa bình để chính phủ Trần Trọng Kim tự nguyện trao trả chính quyền.", "Chớp đúng thời cơ 'ngàn năm có một' khi Nhật đầu hàng Đồng minh (15-8-1945), phát động toàn dân nổi dậy giành chính quyền trước khi quân Đồng minh vào Đông Dương."]},
+    {"q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, bốn tỉnh nào giành được chính quyền ở tỉnh lị sớm nhất trong cả nước (ngày 18 – 8 – 1945)?", "opts": ["Hà Nội, Huế, Sài Gòn, Đà Nẵng.", "Cao Bằng, Lạng Sơn, Thái Nguyên, Tuyên Quang.", "Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.", "Đồng Nai Thượng, Hà Tiên, Nghệ An, Thanh Hóa."]},
+    {"q": "Chiến tranh lạnh (1947 – 1989) thực chất là cuộc đối đầu căng thẳng trên hầu hết các lĩnh vực giữa hai siêu cường nào?", "opts": ["Anh và Pháp.", "Đức và Nhật Bản.", "Trung Quốc và Ấn Độ.", "Mỹ và Liên Xô."]},
+    {"q": "Nhằm liên minh kinh tế giữa Liên Xô và các nước xã hội chủ nghĩa Đông Âu trong thời kỳ Chiến tranh lạnh, năm 1949 tổ chức nào đã được thành lập?", "opts": ["Hội đồng Tương trợ kinh tế (SEV).", "Kế hoạch Mác-san.", "Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO).", "Cộng đồng Kinh tế châu Âu (EEC)."]},
+    {"q": "Sự ra đời của khối quân sự NATO (1949) do Mỹ đứng đầu và Tổ chức Hiệp ước Vác-sa-va (1955) do Liên Xô đứng đầu đã phản ánh điều gì?", "opts": ["Xu thế hòa hoãn, hợp tác toàn cầu đang hình thành.", "Chiến tranh lạnh đã chính thức chấm dứt.", "Sự tan rã của hệ thống thuộc địa kiểu cũ.", "Sự đối đầu quyết liệt về chính trị – quân sự và cục diện hai phe, hai cực trên thế giới."]},
+    {"q": "Hậu quả nặng nề nhất mà Chiến tranh lạnh (1947 – 1989) để lại cho lịch sử thế giới là gì?", "opts": ["Làm bùng nổ Chiến tranh thế giới thứ ba.", "Đẩy thế giới vào tình trạng luôn căng thẳng, làm bùng nổ nhiều cuộc chiến tranh cục bộ và sự chia cắt lãnh thổ ở nhiều quốc gia.", "Khiến nền kinh tế Mỹ rơi vào khủng hoảng trầm trọng suốt 40 năm.", "Làm cho Liên hợp quốc bị giải thể ngay sau khi thành lập."]},
+    {"q": "Sau Chiến tranh thế giới thứ hai, đến những năm 60 của thế kỉ XX, Liên Xô đã đạt được vị thế kinh tế như thế nào?", "opts": ["Đứng thứ nhất thế giới về sản lượng công nghiệp.", "Trở thành cường quốc công nghiệp thứ hai thế giới (sau Mỹ).", "Rơi vào khủng hoảng kinh tế trầm trọng.", "Chỉ phát triển nông nghiệp, chưa phát triển công nghiệp."]},
+    {"q": "Sự kiện nào vào ngày 25 – 12 – 1991 đã đánh dấu sự tan rã chính thức của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết?", "opts": ["Liên Xô phóng thành công vệ tinh nhân tạo.", "M. Goóc-ba-chốp tiến hành công cuộc cải tổ.", "M. Goóc-ba-chốp buộc phải từ chức Tổng thống Liên Xô.", "Các nước Đông Âu gia nhập Liên minh châu Âu."]},
+    {"q": "Nguyên nhân chủ yếu dẫn đến sự khủng hoảng và sụp đổ của chế độ xã hội chủ nghĩa ở Liên Xô và các nước Đông Âu vào cuối thập niên 80 – đầu thập niên 90 là gì?", "opts": ["Do thất bại trong Chiến tranh thế giới thứ hai.", "Do những khuyết tật của mô hình kinh tế – xã hội kéo dài, chậm sửa đổi và những sai lầm trong quá trình cải tổ (cải cách).", "Do thiếu nguồn tài nguyên thiên nhiên để phát triển công nghiệp.", "Do sự tấn công quân sự trực tiếp của khối NATO."]},
+    {"q": "Từ những năm 70 của thế kỉ XX, tình hình kinh tế của các nước Đông Âu có biểu hiện nổi bật nào?", "opts": ["Bắt đầu có sự suy giảm, đến năm 1988 rơi vào khủng hoảng kinh tế, nợ nước ngoài tăng lên.", "Tăng trưởng nhảy vọt, vượt qua các nước Tây Âu.", "Trở thành trung tâm tài chính lớn nhất thế giới.", "Hoàn toàn không chịu ảnh hưởng của cuộc khủng hoảng năng lượng thế giới."]},
+    {"q": "Trong chính sách đối ngoại giai đoạn 1945 – 1991, Mỹ đã triển khai chiến lược nào nhằm chống phá các nước xã hội chủ nghĩa và thực hiện tham vọng làm bá chủ thế giới?", "opts": ["Chính sách láng giềng thân thiện.", "Chiến lược toàn cầu.", "Chính sách 'không can thiệp'.", "Chính sách mở cửa thân thiện."]},
+    {"q": "Nhận xét nào đúng về vị thế kinh tế của nước Mỹ trong giai đoạn 1950 – 1991?", "opts": ["Kinh tế Mỹ luôn giữ vị thế số 1 thế giới nhưng tỉ trọng trong nền kinh tế thế giới giảm dần do sự vươn lên của Tây Âu và Nhật Bản.", "Kinh tế Mỹ mất hoàn toàn vị thế cường quốc ngay từ năm 1950.", "Tỉ trọng công nghiệp của Mỹ tăng liên tục từ 39,8% lên 56%.", "Nước Mỹ phải nhận viện trợ kinh tế từ Kế hoạch Mác-san để phục hồi."]},
+    {"q": "Quá trình liên kết khu vực của các nước Tây Âu (1945 – 1991) đã đạt được bước tiến quan trọng nào vào năm 1991?", "opts": ["Thành lập Hội đồng Tương trợ kinh tế (SEV).", "Thỏa thuận thành lập Liên minh châu Âu và xây dựng đồng tiền chung duy nhất.", "Gia nhập Tổ chức Hiệp ước Vác-sa-va.", "Thực hiện Kế hoạch Mác-san của Liên Xô"]}
+  ],
+  tf: [
+    {"source": "“Sự thành lập của Đảng Cộng sản Việt Nam là một sự kiện chính trị trọng đại, một bước ngoặt lịch sử trong sự nghiệp đấu tranh giải phóng dân tộc của nhân dân Việt Nam. Đảng Cộng sản Việt Nam ra đời là kết quả của sự kết hợp giữa chủ nghĩa Mác – Lê-nin với phong trào công nhân và phong trào yêu nước Việt Nam.”", "items": ["Hội nghị hợp nhất các tổ chức cộng sản thành lập Đảng Cộng sản Việt Nam diễn ra vào đầu năm 1930 tại Hương Cảng (Trung Quốc).", "Đảng Cộng sản Việt Nam ra đời chỉ là sự kết hợp giữa chủ nghĩa Mác – Lê-nin và phong trào công nhân.", "Sự ra đời của Đảng đã chấm dứt cuộc khủng hoảng sâu sắc về đường lối cứu nước và giai cấp lãnh đạo của cách mạng Việt Nam.", "Nguyễn Ái Quốc là người triệu tập, chủ trì Hội nghị hợp nhất và trực tiếp soạn thảo Cương lĩnh chính trị đầu tiên của Đảng."]},
+    {"source": "“Nhiệm vụ chiến lược của cách mạng Việt Nam lúc này không phải là cuộc cách mạng giải quyết hai vấn đề phản đế và điền địa nữa (cách mạng tư sản dân quyền) mà là cuộc cách mạng chỉ phải giải quyết một vấn đề cấp bách là giải phóng dân tộc. Đây là cuộc cách mạng giải phóng dân tộc.”", "items": ["Tư liệu trên phản ánh nội dung chuyển hướng chiến lược cách mạng của Đảng Cộng sản Đông Dương trong những năm 1939 – 1941.", "Hội nghị Trung ương lần thứ 8 (5 – 1941) được triệu tập tại Pác Bó (Cao Bằng) do Tổng Bí thư Nguyễn Văn Cừ chủ trì.", "Điểm cốt lõi của sự chuyển hướng chiến lược là đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, tạm gác khẩu hiệu cách mạng ruộng đất.", "Nhờ sự chuyển hướng đúng đắn này, Mặt trận Việt Minh được thành lập (19-5-1941) để tập hợp mọi lực lượng yêu nước chuẩn bị khởi nghĩa."]},
+    {"source": "“Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thực đã thành một nước tự do và độc lập. Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy.”", "items": ["Đoạn tư liệu trên trích trong bản Tuyên ngôn Độc lập do Chủ tịch Hồ Chí Minh đọc tại Quảng trường Ba Đình ngày 2 – 9 – 1945.", "Sự kiện ngày 2 – 9 – 1945 đã khai sinh ra nước Cộng hòa xã hội chủ nghĩa Việt Nam.", "Bản Tuyên ngôn Độc lập khẳng định ý chí sắt đá của toàn dân tộc Việt Nam quyết tâm bảo vệ nền độc lập, tự do vừa giành được.", "Thắng lợi của Cách mạng tháng Tám năm 1945 đã mở ra kỉ nguyên mới: đất nước độc lập, tự do dưới chế độ dân chủ cộng hòa."]},
+    {"source": "“Năm 1971 ... Liên Xô là nước đứng đầu thế giới về trình độ học vấn của nhân dân với 3/4 số dân có trình độ đại học và trung học.”", "items": ["Sau năm 1945, văn hóa và giáo dục của Liên Xô phát triển mạnh, thực hiện chế độ giáo dục miễn phí.", "Đến năm 1971, chỉ có 1/4 số dân Liên Xô có trình độ đại học và trung học.", "Thành tựu giáo dục miễn phí và trình độ học vấn cao thể hiện tính ưu việt của chủ nghĩa xã hội ở Liên Xô.", "Thành công bền vững về giáo dục đã giúp Liên Xô hoàn toàn tránh được cuộc khủng hoảng kinh tế – chính trị vào cuối những năm 80."]}
+  ]
 };
 
+/* ===== GIẢI MÃ ĐÁP ÁN ===== */
 const _hex = s => s.match(/.{2}/g).map(h => parseInt(h, 16));
 const _kMC = i => (i * 13 + 7) % 251;
 const _kTF = i => (i * 17 + 5) % 251;
 const MC_ANS = _hex(_p1 + _p2 + _p3).map((v, i) => "ABCD"[v ^ _kMC(i)]);
 const TF_ANS = _hex(_q1).map((v, i) => (v ^ _kTF(i)) === 1);
 
-let mode = 'mc', idx = 0, shuffleMode = 'none';
+/* ===== STATE ===== */
+let mode = 'mc', idx = 0;
 const ans = { mc: {}, tf: {} };
-let order = { mc: [], tf: [] };
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function total(){return mode === 'mc' ? D.mc.length : D.tf.length;}
-
-function shuffleArray(arr){
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function buildOrder(){
-  const shuffleQ = shuffleMode === 'questions' || shuffleMode === 'all';
-  const shuffleOpt = shuffleMode === 'all';
-
-  let mcIndices = D.mc.map((_, i) => i);
-  if (shuffleQ) mcIndices = shuffleArray(mcIndices);
-  order.mc = mcIndices.map(origIdx => {
-    let optOrder = [0, 1, 2, 3];
-    if (shuffleOpt) optOrder = shuffleArray(optOrder);
-    return { origIdx, optOrder };
-  });
-
-  let tfIndices = D.tf.map((_, i) => i);
-  if (shuffleQ) tfIndices = shuffleArray(tfIndices);
-  order.tf = tfIndices.map(origIdx => {
-    let itemOrder = [0, 1, 2, 3];
-    if (shuffleOpt) itemOrder = shuffleArray(itemOrder);
-    return { origIdx, itemOrder };
-  });
-}
-
-function setShuffleMode(val){
-  shuffleMode = val;
-  idx = 0;
-  document.getElementById('result').style.display = 'none';
-  document.getElementById('actions').style.display = 'flex';
-  buildOrder();
-  render();
-}
-
-function reshuffleNow(){
-  if (shuffleMode === 'none') {
-    document.getElementById('shuffleMode').value = 'all';
-    shuffleMode = 'all';
-  }
-  idx = 0;
-  document.getElementById('result').style.display = 'none';
-  document.getElementById('actions').style.display = 'flex';
-  buildOrder();
-  render();
-}
+function total(){return mode==='mc'?30:4}
 
 function setMode(m){
-  mode = m; idx = 0;
-  document.getElementById('result').style.display = 'none';
-  document.getElementById('actions').style.display = 'flex';
-  document.getElementById('mcTab').classList.toggle('active', m === 'mc');
-  document.getElementById('tfTab').classList.toggle('active', m === 'tf');
+  mode=m; idx=0;
+  document.getElementById('result').style.display='none';
+  document.getElementById('actions').style.display='flex';
+  document.getElementById('mcTab').classList.toggle('active', m==='mc');
+  document.getElementById('tfTab').classList.toggle('active', m==='tf');
   render();
 }
 
-function pickMC(origOptIdx){
-  const entry = order.mc[idx];
-  const origQIdx = entry.origIdx;
-  if (ans.mc[origQIdx]) return;
+/* ===== CHỌN ĐÁP ÁN → CHẤM NGAY → TỰ ĐỘNG CHUYỂN ===== */
+function pickMC(j){
+  if (ans.mc[idx]) return;
   const myIdx = idx;
-  const correctLetter = MC_ANS[origQIdx];
-  const chosenLetter = 'ABCD'[origOptIdx];
-  const correct = chosenLetter === correctLetter;
-  ans.mc[origQIdx] = { chosen: origOptIdx, correct };
+  const correct = MC_ANS[myIdx] === 'ABCD'[j];
+  ans.mc[myIdx] = { chosen: j, correct };
   render();
   setTimeout(() => {
     if (idx !== myIdx) return;
     const resultVisible = document.getElementById('result').style.display === 'block';
     if (resultVisible) { showResult(); return; }
-    if (myIdx < D.mc.length - 1) move(1);
+    if (myIdx < 29) move(1);
     else showResult();
   }, 1500);
 }
 
-function pickTF(origItemIdx, val){
-  const entry = order.tf[idx];
-  const origQIdx = entry.origIdx;
-  const key = `${origQIdx}_${origItemIdx}`;
+function pickTF(j, val){
+  const key = `${idx}_${j}`;
   if (ans.tf[key]) return;
   const myIdx = idx;
-  const correct = TF_ANS[origQIdx * 4 + origItemIdx] === val;
+  const correct = TF_ANS[myIdx * 4 + j] === val;
   ans.tf[key] = { chosen: val, correct };
   render();
-  const allDone = D.tf[origQIdx].items.every((_, jj) => ans.tf[`${origQIdx}_${jj}`]);
+  const allDone = D.tf[myIdx].items.every((_, jj) => ans.tf[`${myIdx}_${jj}`]);
   if (!allDone) return;
   setTimeout(() => {
     if (idx !== myIdx) return;
     const resultVisible = document.getElementById('result').style.display === 'block';
     if (resultVisible) { showResult(); return; }
-    if (myIdx < D.tf.length - 1) move(1);
+    if (myIdx < 3) move(1);
     else showResult();
   }, 1800);
 }
@@ -568,74 +532,61 @@ function getTfClass(cur, val, correctVal){
   return 'dimmed locked';
 }
 
+/* ===== RENDER ===== */
 function render(){
   const card = document.getElementById('card');
   const i = idx;
 
   if (mode === 'mc') {
-    const entry = order.mc[i];
-    const origQIdx = entry.origIdx;
-    const q = D.mc[origQIdx];
-    const cur = ans.mc[origQIdx];
-    const correctLetter = MC_ANS[origQIdx];
+    const q = D.mc[i];
+    const cur = ans.mc[i];
     const nextHint = cur ? `<span class="auto-hint">→ tự chuyển sau 1.5s</span>` : '';
     card.innerHTML = `
-      <div class="meta-row">
-        <div class="number">Câu ${i+1} / ${D.mc.length}</div>
-        ${shuffleMode !== 'none' ? `<span class="orig-tag">Gốc: Câu ${origQIdx+1}</span>` : ''}
-      </div>
+      <div class="number">Câu ${i+1} / 30</div>
       <div class="question">${esc(q.q)}</div>
-      ${entry.optOrder.map((origOptIdx, dispIdx) => {
-        const o = q.opts[origOptIdx];
-        const optLetter = 'ABCD'[origOptIdx];
+      ${q.opts.map((o, j) => {
         let cls = 'option', mark = '';
         if (cur) {
           cls += ' locked';
-          if (origOptIdx === cur.chosen) {
+          if (j === cur.chosen) {
             cls += cur.correct ? ' correct' : ' wrong';
             mark = `<span class="mark">${cur.correct ? '✓' : '✗'}</span>`;
-          } else if (optLetter === correctLetter) {
+          } else if ('ABCD'[j] === MC_ANS[i]) {
             cls += ' reveal-correct';
           } else {
             cls += ' dimmed';
           }
         }
-        return `<label class="${cls}" onclick="pickMC(${origOptIdx})">
+        return `<label class="${cls}" onclick="pickMC(${j})">
           <span class="radio-mark"></span>
-          <span class="label-text"><span class="letter">${'ABCD'[dispIdx]}.</span> ${esc(o)}</span>
+          <span class="label-text"><span class="letter">${'ABCD'[j]}.</span> ${esc(o)}</span>
           ${mark}
         </label>`;
       }).join('')}
       ${cur ? `<div class="feedback ${cur.correct ? 'ok' : 'no'}">
-        ${cur.correct ? '✓ Chính xác!' : `✗ Sai rồi. Đáp án đúng là <b>${correctLetter}</b>`}${nextHint}
+        ${cur.correct ? '✓ Chính xác!' : `✗ Sai rồi. Đáp án đúng là <b>${MC_ANS[i]}</b>`}${nextHint}
       </div>` : ''}
     `;
   } else {
-    const entry = order.tf[i];
-    const origQIdx = entry.origIdx;
-    const q = D.tf[origQIdx];
-    const allAnswered = q.items.every((_, j) => ans.tf[`${origQIdx}_${j}`]);
-    const correctCount = q.items.filter((_, j) => ans.tf[`${origQIdx}_${j}`]?.correct).length;
+    const q = D.tf[i];
+    const allAnswered = q.items.every((_, j) => ans.tf[`${i}_${j}`]);
+    const correctCount = q.items.filter((_, j) => ans.tf[`${i}_${j}`]?.correct).length;
     const nextHint = allAnswered ? `<span class="auto-hint">→ tự chuyển sau 1.8s</span>` : '';
     card.innerHTML = `
-      <div class="meta-row">
-        <div class="number">Câu ${i+1} / ${D.tf.length} · Đúng / Sai</div>
-        ${shuffleMode !== 'none' ? `<span class="orig-tag">Gốc: Câu ${origQIdx+1}</span>` : ''}
-      </div>
+      <div class="number">Câu ${i+1} / 4 · Đúng / Sai</div>
       <div class="question">Đọc tư liệu sau và xác định Đúng hoặc Sai cho từng ý.</div>
       <p class="source-text">${esc(q.source)}</p>
-      ${entry.itemOrder.map((origItemIdx, dispIdx) => {
-        const s = q.items[origItemIdx];
-        const key = `${origQIdx}_${origItemIdx}`;
+      ${q.items.map((s, j) => {
+        const key = `${i}_${j}`;
         const cur = ans.tf[key];
-        const correctVal = TF_ANS[origQIdx * 4 + origItemIdx];
+        const correctVal = TF_ANS[i * 4 + j];
         return `<div class="tfstatement">
-          <b>${'abcd'[dispIdx]})</b> ${esc(s)}
+          <b>${'abcd'[j]})</b> ${esc(s)}
           <div class="tfbuttons">
-            <label class="${getTfClass(cur, true, correctVal)}" onclick="pickTF(${origItemIdx}, true)">
+            <label class="${getTfClass(cur, true, correctVal)}" onclick="pickTF(${j}, true)">
               <span class="tf-dot"></span>Đúng
             </label>
-            <label class="${getTfClass(cur, false, correctVal)}" onclick="pickTF(${origItemIdx}, false)">
+            <label class="${getTfClass(cur, false, correctVal)}" onclick="pickTF(${j}, false)">
               <span class="tf-dot"></span>Sai
             </label>
           </div>
@@ -650,17 +601,15 @@ function render(){
   if (mode === 'mc') {
     const answered = Object.keys(ans.mc).length;
     const correct = Object.values(ans.mc).filter(x => x.correct).length;
-    document.getElementById('counter').textContent = `Câu ${idx+1}/${D.mc.length} · Đúng ${correct}/${D.mc.length}`;
-    document.getElementById('bar').style.width = (answered / D.mc.length * 100) + '%';
+    document.getElementById('counter').textContent = `Câu ${idx+1}/30 · Đúng ${correct}/30`;
+    document.getElementById('bar').style.width = (answered / 30 * 100) + '%';
   } else {
     const answered = Object.keys(ans.tf).length;
     const correct = Object.values(ans.tf).filter(x => x.correct).length;
-    document.getElementById('counter').textContent = `Câu ${idx+1}/${D.tf.length} · Đúng ${correct}/16`;
+    document.getElementById('counter').textContent = `Câu ${idx+1}/4 · Đúng ${correct}/16`;
     document.getElementById('bar').style.width = (answered / 16 * 100) + '%';
   }
   document.getElementById('prev').disabled = idx === 0;
-  const nextBtn = document.getElementById('next');
-  nextBtn.textContent = idx === total() - 1 ? 'Xem kết quả →' : 'Câu tiếp →';
 }
 
 function move(d){
@@ -669,47 +618,37 @@ function move(d){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function moveNextOrResult(){
-  if (idx === total() - 1) showResult();
-  else move(1);
-}
-
+/* ===== KẾT QUẢ ===== */
 function showResult(){
   let score, tot, rows = [];
 
   if (mode === 'mc') {
     score = Object.values(ans.mc).filter(x => x.correct).length;
-    tot = D.mc.length;
-    for (let k = 0; k < order.mc.length; k++) {
-      const origQIdx = order.mc[k].origIdx;
-      const cur = ans.mc[origQIdx];
-      const label = `Câu ${k+1}` + (shuffleMode !== 'none' ? ` (gốc ${origQIdx+1})` : '');
+    tot = 30;
+    for (let i = 0; i < 30; i++) {
+      const cur = ans.mc[i];
       if (!cur) {
-        rows.push(`<div class="row skip"><span><b>${label}</b></span><span class="tag">Chưa làm · Đáp án: <b>${MC_ANS[origQIdx]}</b></span></div>`);
+        rows.push(`<div class="row skip"><span><b>Câu ${i+1}</b></span><span class="tag">Chưa làm · Đáp án: <b>${MC_ANS[i]}</b></span></div>`);
       } else if (cur.correct) {
-        rows.push(`<div class="row ok"><span><b>${label}</b></span><span class="tag">Đúng · Chọn <b>${'ABCD'[cur.chosen]}</b></span></div>`);
+        rows.push(`<div class="row ok"><span><b>Câu ${i+1}</b></span><span class="tag">Đúng · Chọn <b>${'ABCD'[cur.chosen]}</b></span></div>`);
       } else {
-        rows.push(`<div class="row no"><span><b>${label}</b></span><span class="tag">Sai · Chọn <b>${'ABCD'[cur.chosen]}</b> · Đúng: <b>${MC_ANS[origQIdx]}</b></span></div>`);
+        rows.push(`<div class="row no"><span><b>Câu ${i+1}</b></span><span class="tag">Sai · Chọn <b>${'ABCD'[cur.chosen]}</b> · Đúng: <b>${MC_ANS[i]}</b></span></div>`);
       }
     }
   } else {
     score = Object.values(ans.tf).filter(x => x.correct).length;
     tot = 16;
-    for (let k = 0; k < order.tf.length; k++) {
-      const entry = order.tf[k];
-      const origQIdx = entry.origIdx;
-      for (let m = 0; m < entry.itemOrder.length; m++) {
-        const origItemIdx = entry.itemOrder[m];
-        const key = `${origQIdx}_${origItemIdx}`;
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const key = `${i}_${j}`;
         const cur = ans.tf[key];
-        const cv = TF_ANS[origQIdx * 4 + origItemIdx];
-        const label = `Câu ${k+1}${'abcd'[m]})` + (shuffleMode !== 'none' ? ` (gốc ${origQIdx+1}${'abcd'[origItemIdx]})` : '');
+        const cv = TF_ANS[i * 4 + j];
         if (!cur) {
-          rows.push(`<div class="row skip"><span><b>${label}</b></span><span class="tag">Chưa làm · Đáp án: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row skip"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Chưa làm · Đáp án: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
         } else if (cur.correct) {
-          rows.push(`<div class="row ok"><span><b>${label}</b></span><span class="tag">Đúng · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row ok"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Đúng · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b></span></div>`);
         } else {
-          rows.push(`<div class="row no"><span><b>${label}</b></span><span class="tag">Sai · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b> · Đúng: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row no"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Sai · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b> · Đúng: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
         }
       }
     }
@@ -749,6 +688,7 @@ function showResult(){
   r.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+/* ===== LÀM LẠI ===== */
 function resetAll(){
   const name = mode === 'mc' ? 'trắc nghiệm' : 'Đúng / Sai';
   if (!confirm(`Xóa toàn bộ câu trả lời phần ${name}?`)) return;
@@ -757,12 +697,10 @@ function resetAll(){
   idx = 0;
   document.getElementById('result').style.display = 'none';
   document.getElementById('actions').style.display = 'flex';
-  buildOrder();
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-buildOrder();
 render();
 </script>
 </body>
