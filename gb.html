@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quiz Lịch sử 9 — Từng câu</title>
+<title>Quiz Lịch sử 9 — v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,6 +70,10 @@ header::after{
   backdrop-filter:blur(10px);margin-bottom:14px;
 }
 .hero-badge::before{content:"✦";font-size:11px}
+.hero-badge .ver{
+  background:#fbbf24;color:#78350f;padding:1px 7px;border-radius:99px;
+  font-size:10px;font-weight:800;margin-left:4px;letter-spacing:0;
+}
 header h1{
   font-size:clamp(26px,4.6vw,40px);font-weight:800;
   letter-spacing:-.025em;line-height:1.15;margin-bottom:10px;
@@ -78,7 +82,7 @@ header h1{
 header p{font-size:15px;color:rgba(255,255,255,.85);font-weight:500}
 main{max-width:820px;margin:-36px auto 0;padding:0 16px 80px;position:relative;z-index:1}
 .top{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   background:rgba(255,255,255,.85);backdrop-filter:blur(20px);
   -webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);
   border-radius:18px;padding:10px 12px;box-shadow:var(--shadow);margin-bottom:20px;
@@ -101,6 +105,20 @@ main{max-width:820px;margin:-36px auto 0;padding:0 16px 80px;position:relative;z
   white-space:nowrap;padding:6px 10px;border-radius:9px;
   background:rgba(226,232,240,.5);
 }
+.order-select{
+  font-family:inherit;font-size:13.5px;font-weight:600;
+  color:var(--ink-2);background:#fff;
+  border:1px solid var(--line);border-radius:11px;
+  padding:9px 34px 9px 14px;
+  cursor:pointer;outline:none;
+  transition:all .2s;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+}
+.order-select:hover{border-color:#c7d2fe;color:var(--p)}
+.order-select:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
 .progress{
   height:8px;background:rgba(226,232,240,.7);border-radius:999px;
   margin:0 0 24px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);
@@ -324,6 +342,65 @@ button:active:not(:disabled){transform:translateY(0)}
   letter-spacing:-.02em;line-height:1.1;
 }
 .score-info p{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+/* ====== ROAST (CÀ KHỊA) ====== */
+.roast{
+  margin: 0 0 20px;
+  padding: 18px 20px 18px 58px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px dashed #f59e0b;
+  color: #78350f;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  position: relative;
+  animation: roastIn .55s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: .35s;
+  box-shadow: 0 10px 24px -10px rgba(245,158,11,.5);
+}
+.roast .roast-emoji{
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 26px;
+  line-height: 1;
+  animation: emojiShake 2.4s ease-in-out infinite;
+  animation-delay: 1s;
+}
+.roast .roast-tag{
+  display: inline-block;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin-right: 8px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+@keyframes roastIn{
+  from{opacity:0;transform:scale(.85) rotate(-2deg)}
+  to{opacity:1;transform:none}
+}
+@keyframes emojiShake{
+  0%,90%,100%{transform:translateY(-50%) rotate(0)}
+  92%{transform:translateY(-50%) rotate(-12deg) scale(1.1)}
+  94%{transform:translateY(-50%) rotate(12deg) scale(1.1)}
+  96%{transform:translateY(-50%) rotate(-8deg) scale(1.05)}
+  98%{transform:translateY(-50%) rotate(8deg) scale(1.05)}
+}
+/* Biến thể màu theo mức điểm */
+.roast.tier-perfect{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#22c55e;color:#14532d;box-shadow:0 10px 24px -10px rgba(34,197,94,.5)}
+.roast.tier-perfect .roast-tag{background:#22c55e}
+.roast.tier-excellent,.roast.tier-great{background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-color:#0ea5e9;color:#0c4a6e;box-shadow:0 10px 24px -10px rgba(14,165,233,.5)}
+.roast.tier-excellent .roast-tag,.roast.tier-great .roast-tag{background:#0ea5e9}
+.roast.tier-bad,.roast.tier-terrible,.roast.tier-disaster,.roast.tier-hopeless{background:linear-gradient(135deg,#fee2e2,#fecaca);border-color:#ef4444;color:#7f1d1d;box-shadow:0 10px 24px -10px rgba(239,68,68,.5)}
+.roast.tier-bad .roast-tag,.roast.tier-terrible .roast-tag,.roast.tier-disaster .roast-tag,.roast.tier-hopeless .roast-tag{background:#ef4444}
+
 .result .row{
   display:flex;justify-content:space-between;gap:12px;
   padding:10px 14px;border-radius:11px;font-size:13.5px;
@@ -346,12 +423,8 @@ button:active:not(:disabled){transform:translateY(0)}
 .result .row.ok .tag::before{content:"✓"}
 .result .row.no .tag::before{content:"✗"}
 .result .row.skip .tag::before{content:"—"}
-.result .result-actions{
-  text-align:center;margin-top:22px;
-}
-.result .result-actions button{
-  min-width:180px;padding:14px 24px;font-size:15px;
-}
+.result .result-actions{text-align:center;margin-top:22px}
+.result .result-actions button{min-width:180px;padding:14px 24px;font-size:15px}
 ::selection{background:#c7d2fe;color:#1e1b4b}
 @media(max-width:560px){
   header{padding:32px 16px 48px}
@@ -360,12 +433,15 @@ button:active:not(:disabled){transform:translateY(0)}
   .question{font-size:16px}
   .nav button{flex:1;min-width:0}
   .actions button{flex:1 1 100%}
-  .top{padding:8px}
+  .top{padding:8px;gap:8px}
   .tab{padding:8px 12px;font-size:13px}
   #counter{font-size:12px}
+  .order-select{font-size:12.5px;padding:7px 28px 7px 10px}
   .score-wrap{flex-direction:column;text-align:center;gap:16px}
   .option{padding:13px 14px}
   .option .label-text{font-size:14px}
+  .roast{font-size:14.5px;padding:16px 16px 16px 52px}
+  .roast .roast-emoji{font-size:22px;left:14px}
 }
 </style>
 </head>
@@ -373,7 +449,7 @@ button:active:not(:disabled){transform:translateY(0)}
 
 <header>
   <div class="hero-inner">
-    <span class="hero-badge">Lịch sử 9 · Ôn tập</span>
+    <span class="hero-badge">Lịch sử 9 · Ôn tập <span class="ver">v5</span></span>
     <h1>Ôn tập Lịch sử 9</h1>
     <p>Chọn đáp án — chấm ngay — tự động chuyển câu</p>
   </div>
@@ -385,6 +461,12 @@ button:active:not(:disabled){transform:translateY(0)}
       <button id="mcTab" class="tab active" onclick="setMode('mc')"><span class="ico">✦</span>Trắc nghiệm</button>
       <button id="tfTab" class="tab" onclick="setMode('tf')"><span class="ico">◈</span>Đúng / Sai</button>
     </div>
+    <select id="orderSelect" class="order-select" onchange="changeOrder()">
+      <option value="original">⇄ Thứ tự gốc</option>
+      <option value="shuffle-q">🔀 Trộn câu hỏi</option>
+      <option value="shuffle-a">🔀 Trộn đáp án</option>
+      <option value="shuffle-both">🔀 Trộn cả hai</option>
+    </select>
     <span id="counter"></span>
   </div>
 
@@ -416,33 +498,29 @@ button:active:not(:disabled){transform:translateY(0)}
 
 <script>
 /* ================================================================
-   DỮ LIỆU ĐÁP ÁN — MÃ HOÁ 3 LỚP (XOR + hex + chia mảnh)
-   Đã sửa đảo B/C ở Câu 3, Câu 7, Câu 14
+   v5 — GIỮ NGUYÊN v4 + THÊM ROAST (CÀ KHỊA)
    ================================================================ */
-const _p1 = "0616202f3b4954606f7e8a95a3b1bf";
+const _p1 = "0616232f3b4957606f7e8a95a3b2bf";
 const _p2 = "c9d7e7f300101e2b3646";
-const _p3 = "505e697884";
+const _p3 = "505e6a7884";
 const _q1 = "04162639485a6a7d8c9eaec1d0e2f209";
 
 const D = {
   mc: [
     {"q": "Tháng 7 – 1920, Nguyễn Ái Quốc đã tìm thấy con đường cứu nước đúng đắn cho dân tộc Việt Nam khi đọc tác phẩm nào?", "opts": ["Tuyên ngôn của Đảng Cộng sản.", "Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa của Lê-nin.", "Đường Kách mệnh.", "Bản án chế độ thực dân Pháp."]},
     {"q": "Sự kiện nào đánh dấu bước ngoặt trong cuộc đời hoạt động cách mạng của Nguyễn Ái Quốc: từ chủ nghĩa yêu nước đến chủ nghĩa Mác – Lê-nin?", "opts": ["Gửi Yêu sách của nhân dân An Nam tới Hội nghị Véc-xai (6-1919).", "Tham gia sáng lập Hội Liên hiệp thuộc địa (1921).", "Bỏ phiếu tán thành gia nhập Quốc tế Cộng sản và thành lập Đảng Cộng sản Pháp tại Đại hội Tua (12-1920).", "Xuất bản tác phẩm Đường Kách mệnh (1927)."]},
-    /* Câu 3 — đã đổi B và C */
-    {"q": "Tháng 6 – 1925, tại Quảng Châu (Trung Quốc), Nguyễn Ái Quốc đã sáng lập tổ chức cách mạng nào?", "opts": ["Tâm tâm xã.", "Hội Việt Nam Cách mạng Thanh niên.", "Tân Việt Cách mạng đảng.", "Việt Nam Quốc dân đảng."]},
+    {"q": "Tháng 6 – 1925, tại Quảng Châu (Trung Quốc), Nguyễn Ái Quốc đã sáng lập tổ chức cách mạng nào?", "opts": ["Tâm tâm xã.", "Tân Việt Cách mạng đảng.", "Hội Việt Nam Cách mạng Thanh niên.", "Việt Nam Quốc dân đảng."]},
     {"q": "Tác phẩm Đường Kách mệnh (1927) có vai trò quan trọng như thế nào đối với sự ra đời của Đảng Cộng sản Việt Nam?", "opts": ["Trực tiếp hợp nhất ba tổ chức cộng sản trong nước.", "Chuẩn bị về mặt tư tưởng và lý luận giải phóng dân tộc cho sự ra đời của Đảng.", "Đề ra kế hoạch tổng khởi nghĩa vũ trang giành chính quyền.", "Thành lập chính quyền công nông đầu tiên ở Nghệ An và Hà Tĩnh."]},
     {"q": "Trong năm 1929, ba tổ chức cộng sản nào đã lần lượt ra đời ở Việt Nam?", "opts": ["Đông Dương Cộng sản đảng, An Nam Cộng sản đảng, Đông Dương Cộng sản liên đoàn.", "Hội Việt Nam Cách mạng Thanh niên, Tân Việt Cách mạng đảng, Việt Nam Quốc dân đảng.", "Đông Dương Cộng sản đảng, Tân Việt Cách mạng đảng, An Nam Cộng sản đảng.", "Hội Phục Việt, Tâm tâm xã, Đông Dương Cộng sản liên đoàn."]},
     {"q": "Văn kiện nào do Nguyễn Ái Quốc soạn thảo, được thông qua tại Hội nghị thành lập Đảng đầu năm 1930, trở thành Cương lĩnh chính trị đầu tiên của Đảng?", "opts": ["Luận cương chính trị (10-1930).", "Chính cương vắn tắt, Sách lược vắn tắt.", "Đường Kách mệnh.", "Chỉ thị Nhật – Pháp bắn nhau và hành động của chúng ta."]},
-    /* Câu 7 — đã đổi B và C */
-    {"q": "Trong phong trào cách mạng 1930 – 1931, đỉnh cao của phong trào diễn ra quyết liệt nhất ở hai tỉnh nào?", "opts": ["Thái Bình và Hà Nam.", "Nghệ An và Hà Tĩnh.", "Sài Gòn và Gia Định.", "Quảng Ninh và Hải Phòng."]},
+    {"q": "Trong phong trào cách mạng 1930 – 1931, đỉnh cao của phong trào diễn ra quyết liệt nhất ở hai tỉnh nào?", "opts": ["Thái Bình và Hà Nam.", "Sài Gòn và Gia Định.", "Nghệ An và Hà Tĩnh.", "Quảng Ninh và Hải Phòng."]},
     {"q": "Chính quyền Xô viết Nghệ – Tĩnh (1930 – 1931) được đánh giá là chính quyền kiểu mới vì lý do nào sau đây?", "opts": ["Do thực dân Pháp nhượng bộ thành lập để xoa dịu nhân dân.", "Chỉ bảo vệ quyền lợi cho giai cấp địa chủ và tư sản.", "Ban hành và thực hiện nhiều chính sách tiến bộ, mang lại quyền lợi cho nhân dân lao động.", "Hoạt động công khai hợp pháp dưới sự bảo trợ của Mặt trận Nhân dân Pháp."]},
     {"q": "Ý nghĩa lịch sử quan trọng nhất của phong trào cách mạng 1930 – 1931 đối với cách mạng Việt Nam là gì?", "opts": ["Khẳng định vai trò lãnh đạo cách mạng của Đảng và hình thành khối liên minh công – nông.", "Buộc thực dân Pháp phải trao trả độc lập cho Việt Nam.", "Đưa nhân dân lên nắm chính quyền trên phạm vi cả nước.", "Mở đầu thời kỳ đấu tranh nghị trường và báo chí công khai."]},
     {"q": "Hội nghị Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương tháng 7 – 1936 xác định nhiệm vụ trước mắt của cách mạng là gì?", "opts": ["Đánh đổ đế quốc Pháp và địa chủ phong kiến, thực hiện cách mạng ruộng đất.", "Chuẩn bị khởi nghĩa vũ trang giành chính quyền trên toàn quốc.", "Chống chế độ phản động thuộc địa, chống phát xít và nguy cơ chiến tranh, đòi tự do, dân sinh, dân chủ, cơm áo và hòa bình.", "Phát động phong trào 'Phá kho thóc, giải quyết nạn đói'."]},
     {"q": "Trong phong trào dân chủ 1936 – 1939, cuộc mít tinh lớn thu hút khoảng 2,5 vạn người nhân ngày Quốc tế Lao động (1-5-1938) đã diễn ra ở đâu?", "opts": ["Nhà hát Lớn (Hà Nội).", "Chợ Quán (Sài Gòn).", "Ngã ba Bến Thủy (Nghệ An).", "Khu Đấu Xảo (thành phố Hà Nội)."]},
     {"q": "Điểm khác biệt cơ bản về hình thức đấu tranh của phong trào dân chủ 1936 – 1939 so với phong trào cách mạng 1930 – 1931 là gì?", "opts": ["Sử dụng bạo lực vũ trang là phương pháp duy nhất.", "Chỉ diễn ra ở khu vực nông thôn miền núi.", "Hoàn toàn không có sự lãnh đạo của Đảng Cộng sản Đông Dương.", "Kết hợp đấu tranh công khai, hợp pháp (nghị trường, báo chí, mít tinh) với bí mật, bất hợp pháp."]},
     {"q": "Tháng 9 – 1940, sự kiện nào đã đặt nhân dân Việt Nam vào cảnh 'một cổ hai tròng' dưới ách thống trị của Pháp – Nhật Bản?", "opts": ["Quân phiệt Nhật Bản tiến đánh Việt Nam ở Lạng Sơn và xâm chiếm toàn bộ Đông Dương.", "Phát xít Đức tấn công Liên Xô.", "Nhật Bản đảo chính lật đổ thực dân Pháp trên toàn Đông Dương.", "Quân Đồng minh đổ bộ vào Đông Dương."]},
-    /* Câu 14 — đã đổi B và C */
-    {"q": "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) tại Pác Bó (Cao Bằng) do ai trực tiếp chủ trì?", "opts": ["Tổng Bí thư Nguyễn Văn Cừ.", "Lãnh tụ Nguyễn Ái Quốc.", "Tổng Bí thư Trường Chinh.", "Đồng chí Võ Nguyên Giáp."]},
+    {"q": "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) tại Pác Bó (Cao Bằng) do ai trực tiếp chủ trì?", "opts": ["Tổng Bí thư Nguyễn Văn Cừ.", "Tổng Bí thư Trường Chinh.", "Lãnh tụ Nguyễn Ái Quốc.", "Đồng chí Võ Nguyên Giáp."]},
     {"q": "Ý nghĩa quan trọng nhất của Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5 – 1941) là gì?", "opts": ["Phát động ngay lập tức cuộc Tổng khởi nghĩa tháng Tám trên cả nước.", "Quyết định thành lập Đảng Cộng sản Đông Dương.", "Hoàn chỉnh sự chuyển hướng chiến lược cách mạng, đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.", "Kêu gọi toàn quốc kháng chiến chống thực dân Pháp quay lại xâm lược."]},
     {"q": "Tổ chức nào được thành lập ngày 19 – 5 – 1941 nhằm tập hợp rộng rãi mọi tầng lớp nhân dân yêu nước chống phát xít Pháp – Nhật?", "opts": ["Mặt trận Dân chủ Đông Dương.", "Hội Việt Nam Cách mạng Thanh niên.", "Mặt trận Liên Việt.", "Mặt trận Việt Nam độc lập đồng minh."]},
     {"q": "Ngay sau khi Nhật đảo chính Pháp (9 – 3 – 1945), Ban Thường vụ Trung ương Đảng đã ra bản chỉ thị lịch sử nào?", "opts": ["Chỉ thị 'Nhật – Pháp bắn nhau và hành động của chúng ta'.", "Quân lệnh số 1.", "Lời kêu gọi toàn quốc kháng chiến.", "Kháng chiến nhất định thắng lợi."]},
@@ -475,52 +553,171 @@ const _kTF = i => (i * 17 + 5) % 251;
 const MC_ANS = _hex(_p1 + _p2 + _p3).map((v, i) => "ABCD"[v ^ _kMC(i)]);
 const TF_ANS = _hex(_q1).map((v, i) => (v ^ _kTF(i)) === 1);
 
-/* ===== STATE ===== */
+/* ================================================================
+   ROAST — CÀ KHỊA THEO MỨC ĐIỂM
+   ================================================================ */
+const ROASTS = {
+  perfect: { tier:'perfect', emoji:'🏆', msgs:[
+    "Ủa, bạn chép đáp án hay thiệt tài vậy? 😏",
+    "Điểm tuyệt đối! Không cà khịa được gì luôn 😌",
+    "Trời ơi, bạn là AI à? 🤖"
+  ]},
+  excellent: { tier:'excellent', emoji:'🌟', msgs:[
+    "Giỏi ghê! Nhưng còn vài câu sai để chứng minh bạn là người thật 😏",
+    "Sử gia tương lai đây rồi! Mai có quên không? 😜",
+    "95 điểm hả? Chắc hên vài câu chứ gì 😏"
+  ]},
+  great: { tier:'great', emoji:'✨', msgs:[
+    "Nghe cũng được đấy! Còn vài câu để kể tội thầy cô 😌",
+    "Khá lắm! Cố thêm tí nữa là thành thiên tài sử rồi 😏",
+    "80% sử... cũng gọi là có tí chữ trong đầu 😜"
+  ]},
+  good: { tier:'good', emoji:'👌', msgs:[
+    "Cũng ok đấy. Nhưng đừng khoe mẹ là học giỏi nhé 😅",
+    "Vừa đủ được khen, được cười 😏",
+    "7 điểm... thôi cũng gọi là có tinh thần học sử 😌"
+  ]},
+  average: { tier:'average', emoji:'😐', msgs:[
+    "Đủ 5 điểm. Thầy cô đọc cũng gật đầu... hơi nhẹ thôi 😏",
+    "Cũng không đến nỗi tệ. Cũng không đến nỗi tốt 🤔",
+    "Trung bình. Nhưng ít nhất bạn còn biết Bác Hồ là ai 😅"
+  ]},
+  pass: { tier:'pass', emoji:'🥲', msgs:[
+    "Ờm... trung bình. Mai cố lên nha!",
+    "Vừa vặn qua môn. Đừng khoe là 9 phẩy nha 😏",
+    "5 điểm cũng được... thôi coi như may mắn 😅"
+  ]},
+  weak: { tier:'weak', emoji:'😬', msgs:[
+    "Hơi yếu đó. Nhưng cũng không đến nỗi quá tệ 😅",
+    "4 điểm hả? Có tí khiếu rồi, cố thêm đi 💪",
+    "Hmm... phải ôn thêm thôi bạn ơi 😅"
+  ]},
+  bad: { tier:'bad', emoji:'😅', msgs:[
+    "Hmm... bạn có chắc là mình đang học Lịch sử không vậy? 🤔",
+    "30%... ít ra còn biết môn này tên gì 😏",
+    "Bạn có biết năm 1945 có gì không? Không à... 😅"
+  ]},
+  terrible: { tier:'terrible', emoji:'😂', msgs:[
+    "Ơ kìa... bạn copy đề à? Hay là bạn không có học? 😅",
+    "20%... thôi cứ coi như là may mắn nha 😏",
+    "Bạn ơi, Lịch sử 9 không phải môn tự chọn đâu 😅"
+  ]},
+  disaster: { tier:'disaster', emoji:'🤦', msgs:[
+    "Chắc bạn đoán đại phải không? 😅",
+    "10%... bạn có biết môn này có trong thi không vậy? 😏",
+    "Thôi, học lại đi bạn ơi. Học từ đầu... 😅"
+  ]},
+  hopeless: { tier:'hopeless', emoji:'💀', msgs:[
+    "Ủa, bạn có biết đây là môn Lịch sử không vậy? 😅",
+    "0%... chắc bạn không đồng ý với môn này à? 😏",
+    "Bạn có bị lạc chương trình không? Đây là Lịch sử 9 mà 😅"
+  ]}
+};
+
+function pickRoast(pct){
+  let key;
+  if (pct === 100) key = 'perfect';
+  else if (pct >= 90) key = 'excellent';
+  else if (pct >= 80) key = 'great';
+  else if (pct >= 70) key = 'good';
+  else if (pct >= 60) key = 'average';
+  else if (pct >= 50) key = 'pass';
+  else if (pct >= 40) key = 'weak';
+  else if (pct >= 30) key = 'bad';
+  else if (pct >= 20) key = 'terrible';
+  else if (pct >= 10) key = 'disaster';
+  else key = 'hopeless';
+  const r = ROASTS[key];
+  return {
+    tier: r.tier,
+    emoji: r.emoji,
+    text: r.msgs[Math.floor(Math.random() * r.msgs.length)]
+  };
+}
+
+/* ===== STATE & SHUFFLE ===== */
 let mode = 'mc', idx = 0;
 const ans = { mc: {}, tf: {} };
+let qOrder = [];
+let optOrder = {};
 
+function shuffleArr(a){
+  const r = a.slice();
+  for(let i=r.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [r[i],r[j]] = [r[j],r[i]];
+  }
+  return r;
+}
+
+function buildOrder(){
+  const sel = document.getElementById('orderSelect').value;
+  const shuffleQ = (sel === 'shuffle-q' || sel === 'shuffle-both');
+  const shuffleA = (sel === 'shuffle-a' || sel === 'shuffle-both');
+  const n = total();
+  qOrder = Array.from({length:n}, (_, i) => i);
+  if (shuffleQ) qOrder = shuffleArr(qOrder);
+  optOrder = {};
+  for (let qi = 0; qi < n; qi++){
+    let arr = [0,1,2,3];
+    if (mode === 'mc' && shuffleA) arr = shuffleArr(arr);
+    optOrder[qi] = arr;
+  }
+}
+
+function currentRealIdx(){ return qOrder[idx]; }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function total(){return mode==='mc'?30:4}
 
 function setMode(m){
   mode=m; idx=0;
+  ans.mc = {}; ans.tf = {};
   document.getElementById('result').style.display='none';
   document.getElementById('actions').style.display='flex';
   document.getElementById('mcTab').classList.toggle('active', m==='mc');
   document.getElementById('tfTab').classList.toggle('active', m==='tf');
+  buildOrder();
   render();
 }
 
-/* ===== CHỌN ĐÁP ÁN → CHẤM NGAY → TỰ ĐỘNG CHUYỂN ===== */
+function changeOrder(){
+  idx = 0;
+  ans.mc = {}; ans.tf = {};
+  document.getElementById('result').style.display='none';
+  document.getElementById('actions').style.display='flex';
+  buildOrder();
+  render();
+}
+
 function pickMC(j){
-  if (ans.mc[idx]) return;
-  const myIdx = idx;
-  const correct = MC_ANS[myIdx] === 'ABCD'[j];
-  ans.mc[myIdx] = { chosen: j, correct };
+  const realQ = currentRealIdx();
+  if (ans.mc[realQ]) return;
+  const realOptIdx = optOrder[realQ][j];
+  const origCorrectIdx = "ABCD".indexOf(MC_ANS[realQ]);
+  const correct = (realOptIdx === origCorrectIdx);
+  ans.mc[realQ] = { chosenReal: realOptIdx, chosenDisp: j, correct };
   render();
   setTimeout(() => {
-    if (idx !== myIdx) return;
     const resultVisible = document.getElementById('result').style.display === 'block';
     if (resultVisible) { showResult(); return; }
-    if (myIdx < 29) move(1);
+    if (idx < total() - 1) move(1);
     else showResult();
   }, 1500);
 }
 
 function pickTF(j, val){
-  const key = `${idx}_${j}`;
+  const realQ = currentRealIdx();
+  const key = `${realQ}_${j}`;
   if (ans.tf[key]) return;
-  const myIdx = idx;
-  const correct = TF_ANS[myIdx * 4 + j] === val;
+  const correct = TF_ANS[realQ * 4 + j] === val;
   ans.tf[key] = { chosen: val, correct };
   render();
-  const allDone = D.tf[myIdx].items.every((_, jj) => ans.tf[`${myIdx}_${jj}`]);
+  const allDone = D.tf[realQ].items.every((_, jj) => ans.tf[`${realQ}_${jj}`]);
   if (!allDone) return;
   setTimeout(() => {
-    if (idx !== myIdx) return;
     const resultVisible = document.getElementById('result').style.display === 'block';
     if (resultVisible) { showResult(); return; }
-    if (myIdx < 3) move(1);
+    if (idx < total() - 1) move(1);
     else showResult();
   }, 1800);
 }
@@ -532,54 +729,66 @@ function getTfClass(cur, val, correctVal){
   return 'dimmed locked';
 }
 
-/* ===== RENDER ===== */
+function getDisplayCorrectLetter(realQ){
+  const origCorrectIdx = "ABCD".indexOf(MC_ANS[realQ]);
+  const order = optOrder[realQ];
+  const dispIdx = order.indexOf(origCorrectIdx);
+  return "ABCD"[dispIdx];
+}
+
 function render(){
   const card = document.getElementById('card');
-  const i = idx;
+  const realQ = currentRealIdx();
 
   if (mode === 'mc') {
-    const q = D.mc[i];
-    const cur = ans.mc[i];
+    const q = D.mc[realQ];
+    const cur = ans.mc[realQ];
+    const order = optOrder[realQ];
+    const origCorrectIdx = "ABCD".indexOf(MC_ANS[realQ]);
     const nextHint = cur ? `<span class="auto-hint">→ tự chuyển sau 1.5s</span>` : '';
+    const dispCorrectLetter = getDisplayCorrectLetter(realQ);
+
     card.innerHTML = `
-      <div class="number">Câu ${i+1} / 30</div>
+      <div class="number">Câu ${idx+1} / 30</div>
       <div class="question">${esc(q.q)}</div>
-      ${q.opts.map((o, j) => {
+      ${order.map((realOptIdx, dispIdx) => {
+        const text = q.opts[realOptIdx];
         let cls = 'option', mark = '';
         if (cur) {
           cls += ' locked';
-          if (j === cur.chosen) {
+          if (dispIdx === cur.chosenDisp) {
             cls += cur.correct ? ' correct' : ' wrong';
             mark = `<span class="mark">${cur.correct ? '✓' : '✗'}</span>`;
-          } else if ('ABCD'[j] === MC_ANS[i]) {
+          } else if (realOptIdx === origCorrectIdx) {
             cls += ' reveal-correct';
           } else {
             cls += ' dimmed';
           }
         }
-        return `<label class="${cls}" onclick="pickMC(${j})">
+        return `<label class="${cls}" onclick="pickMC(${dispIdx})">
           <span class="radio-mark"></span>
-          <span class="label-text"><span class="letter">${'ABCD'[j]}.</span> ${esc(o)}</span>
+          <span class="label-text"><span class="letter">${'ABCD'[dispIdx]}.</span> ${esc(text)}</span>
           ${mark}
         </label>`;
       }).join('')}
       ${cur ? `<div class="feedback ${cur.correct ? 'ok' : 'no'}">
-        ${cur.correct ? '✓ Chính xác!' : `✗ Sai rồi. Đáp án đúng là <b>${MC_ANS[i]}</b>`}${nextHint}
+        ${cur.correct ? '✓ Chính xác!' : `✗ Sai rồi. Đáp án đúng là <b>${dispCorrectLetter}</b>`}${nextHint}
       </div>` : ''}
     `;
   } else {
-    const q = D.tf[i];
-    const allAnswered = q.items.every((_, j) => ans.tf[`${i}_${j}`]);
-    const correctCount = q.items.filter((_, j) => ans.tf[`${i}_${j}`]?.correct).length;
+    const q = D.tf[realQ];
+    const allAnswered = q.items.every((_, j) => ans.tf[`${realQ}_${j}`]);
+    const correctCount = q.items.filter((_, j) => ans.tf[`${realQ}_${j}`]?.correct).length;
     const nextHint = allAnswered ? `<span class="auto-hint">→ tự chuyển sau 1.8s</span>` : '';
+
     card.innerHTML = `
-      <div class="number">Câu ${i+1} / 4 · Đúng / Sai</div>
+      <div class="number">Câu ${idx+1} / 4 · Đúng / Sai</div>
       <div class="question">Đọc tư liệu sau và xác định Đúng hoặc Sai cho từng ý.</div>
       <p class="source-text">${esc(q.source)}</p>
       ${q.items.map((s, j) => {
-        const key = `${i}_${j}`;
+        const key = `${realQ}_${j}`;
         const cur = ans.tf[key];
-        const correctVal = TF_ANS[i * 4 + j];
+        const correctVal = TF_ANS[realQ * 4 + j];
         return `<div class="tfstatement">
           <b>${'abcd'[j]})</b> ${esc(s)}
           <div class="tfbuttons">
@@ -625,30 +834,33 @@ function showResult(){
   if (mode === 'mc') {
     score = Object.values(ans.mc).filter(x => x.correct).length;
     tot = 30;
-    for (let i = 0; i < 30; i++) {
-      const cur = ans.mc[i];
+    for (let realQ = 0; realQ < 30; realQ++) {
+      const cur = ans.mc[realQ];
+      const dispPos = qOrder.indexOf(realQ) + 1;
+      const origLetter = MC_ANS[realQ];
       if (!cur) {
-        rows.push(`<div class="row skip"><span><b>Câu ${i+1}</b></span><span class="tag">Chưa làm · Đáp án: <b>${MC_ANS[i]}</b></span></div>`);
+        rows.push(`<div class="row skip"><span><b>Câu ${realQ+1} <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Chưa làm · Đáp án: <b>${origLetter}</b></span></div>`);
       } else if (cur.correct) {
-        rows.push(`<div class="row ok"><span><b>Câu ${i+1}</b></span><span class="tag">Đúng · Chọn <b>${'ABCD'[cur.chosen]}</b></span></div>`);
+        rows.push(`<div class="row ok"><span><b>Câu ${realQ+1} <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Đúng</span></div>`);
       } else {
-        rows.push(`<div class="row no"><span><b>Câu ${i+1}</b></span><span class="tag">Sai · Chọn <b>${'ABCD'[cur.chosen]}</b> · Đúng: <b>${MC_ANS[i]}</b></span></div>`);
+        rows.push(`<div class="row no"><span><b>Câu ${realQ+1} <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Sai · Đáp án đúng: <b>${origLetter}</b></span></div>`);
       }
     }
   } else {
     score = Object.values(ans.tf).filter(x => x.correct).length;
     tot = 16;
-    for (let i = 0; i < 4; i++) {
+    for (let realQ = 0; realQ < 4; realQ++) {
+      const dispPos = qOrder.indexOf(realQ) + 1;
       for (let j = 0; j < 4; j++) {
-        const key = `${i}_${j}`;
+        const key = `${realQ}_${j}`;
         const cur = ans.tf[key];
-        const cv = TF_ANS[i * 4 + j];
+        const cv = TF_ANS[realQ * 4 + j];
         if (!cur) {
-          rows.push(`<div class="row skip"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Chưa làm · Đáp án: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row skip"><span><b>Câu ${realQ+1}${'abcd'[j]}) <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Chưa làm · Đáp án: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
         } else if (cur.correct) {
-          rows.push(`<div class="row ok"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Đúng · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row ok"><span><b>Câu ${realQ+1}${'abcd'[j]}) <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Đúng · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b></span></div>`);
         } else {
-          rows.push(`<div class="row no"><span><b>Câu ${i+1}${'abcd'[j]})</b></span><span class="tag">Sai · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b> · Đúng: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
+          rows.push(`<div class="row no"><span><b>Câu ${realQ+1}${'abcd'[j]}) <small style="font-weight:500">(vị trí ${dispPos})</small></b></span><span class="tag">Sai · Chọn <b>${cur.chosen ? 'Đúng' : 'Sai'}</b> · Đúng: <b>${cv ? 'Đúng' : 'Sai'}</b></span></div>`);
         }
       }
     }
@@ -656,6 +868,8 @@ function showResult(){
 
   const pct = Math.round(score / tot * 100);
   const circ = 2 * Math.PI * 45;
+  const roast = pickRoast(pct);
+
   const r = document.getElementById('result');
   r.innerHTML = `
     <div class="score-wrap">
@@ -675,6 +889,12 @@ function showResult(){
         <p>${pct >= 80 ? 'Xuất sắc! 🎉' : pct >= 60 ? 'Khá tốt, tiếp tục cố gắng!' : 'Cần ôn tập thêm nhé.'}</p>
       </div>
     </div>
+
+    <div class="roast tier-${roast.tier}">
+      <span class="roast-emoji">${roast.emoji}</span>
+      <span class="roast-tag">Cà khịa</span>${roast.text}
+    </div>
+
     ${rows.join('')}
     <div class="result-actions">
       <button class="primary" onclick="resetAll()">↻ Làm lại từ đầu</button>
@@ -688,7 +908,6 @@ function showResult(){
   r.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ===== LÀM LẠI ===== */
 function resetAll(){
   const name = mode === 'mc' ? 'trắc nghiệm' : 'Đúng / Sai';
   if (!confirm(`Xóa toàn bộ câu trả lời phần ${name}?`)) return;
@@ -697,10 +916,12 @@ function resetAll(){
   idx = 0;
   document.getElementById('result').style.display = 'none';
   document.getElementById('actions').style.display = 'flex';
+  buildOrder();
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+buildOrder();
 render();
 </script>
 </body>
